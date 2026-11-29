@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Verify zero external dependencies and zero network imports
+        run: |
+          if grep -q '^require' go.mod; then
+            echo "go.mod must have zero external dependencies"
+            exit 1
+          fi
+          if go list -deps ./cmd/mongodigest | grep -E '^(net|net/http)$'; then
+            echo "binary must not import net or net/http"
+            exit 1
+          fi
+      - name: Vet and test
+        run: |
+          go vet ./...
+          go test -race ./...
+      - name: Cross-OS build check
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ./cmd/mongodigest
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build ./cmd/mongodigest
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o mongodigest.exe ./cmd/mongodigest

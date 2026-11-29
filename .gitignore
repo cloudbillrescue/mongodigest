@@ -1,0 +1,22 @@
+# Binaries and build outputs
+/mongodigest
+/mongodigest.exe
+*.exe
+dist/
+
+# Local test logs & generated reports
+*.gz
+*.log
+report.html
+report.md
+report.json
+demo.html
+demo-report.html
+demo-report.md
+prompt.md
+
+# Local OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
